@@ -1,15 +1,15 @@
-const express = require("express");
+/* const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { PrismaClient } = require("@prisma/client");
 
 const prisma = new PrismaClient();
 const router = express.Router();
-
+ */
 /*
 ** POST /signup
 */
-router.post("/signup", async (req, res) => {
+/* router.post("/signup", async (req, res) => {
   const { email, nom, prenom, mot_de_passe, telephone, age } = req.body;
 
   if (!email || !nom || !prenom || !mot_de_passe || !telephone || !age) {
@@ -46,11 +46,11 @@ router.post("/signup", async (req, res) => {
     return res.status(500).json({ msg: "Erreur serveur interne" });
   }
 });
-
+ */
 /*
 ** POST /login
 */
-router.post("/login", async (req, res) => {
+/* router.post("/login", async (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
@@ -82,5 +82,26 @@ router.post("/login", async (req, res) => {
     return res.status(500).json({ msg: "Internal server error" });
   }
 });
+
+module.exports = router;
+ */
+
+const express = require("express");
+const router = express.Router();
+const auth = require("../middleware/auth");
+const {
+  signup,
+  login,
+  getProfile,
+  updateProfile,
+  deleteProfile
+} = require("../controllers/patientController");
+
+router.post("/signup", signup);
+router.post("/login", login);
+
+router.get("/me", auth, getProfile);
+router.put("/me", auth, updateProfile);
+router.delete("/me", auth, deleteProfile);
 
 module.exports = router;
