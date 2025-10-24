@@ -48,6 +48,7 @@ async function getProfile(req, res) {
 async function updateProfile(req, res) {
   try {
     const updated = await updatePatient(req.user.id, req.body);
+    delete updated.mot_de_passe;
     return res.status(200).json(updated);
   } catch (err) {
     return res.status(400).json({ msg: err.message });

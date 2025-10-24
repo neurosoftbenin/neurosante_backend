@@ -8,12 +8,17 @@ const {
   updateProfile,
   deleteProfile
 } = require("../controllers/patientController");
+const validate = require("../middleware/validate");
+const { 
+  signupSchema,
+  loginSchema,
+  updateSchema
+} = require("../validators/patientValidator");
 
-router.post("/signup", signup);
-router.post("/login", login);
-
+router.post("/signup",validate(signupSchema), signup);
+router.post("/login", validate(loginSchema), login);
 router.get("/me", auth, getProfile);
-router.put("/me", auth, updateProfile);
+router.put("/me", auth, validate(updateSchema), updateProfile);
 router.delete("/me", auth, deleteProfile);
 
 module.exports = router;
