@@ -14,7 +14,9 @@ CREATE TABLE "Patient" (
 CREATE TABLE "Clinique" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "nom" TEXT NOT NULL,
-    "adresse" TEXT NOT NULL
+    "email" TEXT NOT NULL,
+    "localisation" TEXT NOT NULL,
+    "password" TEXT NOT NULL
 );
 
 -- CreateTable
@@ -38,12 +40,19 @@ CREATE TABLE "Disponibilite" (
 -- CreateTable
 CREATE TABLE "RendezVous" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "date" DATETIME NOT NULL,
     "patientId" INTEGER NOT NULL,
     "cliniqueId" INTEGER NOT NULL,
+    "specialiteId" INTEGER NOT NULL,
+    "date" DATETIME NOT NULL,
+    "motif" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'en_attente',
     CONSTRAINT "RendezVous_patientId_fkey" FOREIGN KEY ("patientId") REFERENCES "Patient" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT "RendezVous_cliniqueId_fkey" FOREIGN KEY ("cliniqueId") REFERENCES "Clinique" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+    CONSTRAINT "RendezVous_cliniqueId_fkey" FOREIGN KEY ("cliniqueId") REFERENCES "Clinique" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT "RendezVous_specialiteId_fkey" FOREIGN KEY ("specialiteId") REFERENCES "Specialite" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Patient_email_key" ON "Patient"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Clinique_email_key" ON "Clinique"("email");
