@@ -10,9 +10,12 @@ async function bookAppointment(req, res) {
       date,
       motif
     });
-    return res.status(201).json({ msg: "Rendez-vous enregistré", appointment });
+    const { password, ...cliniqueSansPassword } = appointment.clinique;
+
+    const cleanAppointment = { ...appointment, clinique: cliniqueSansPassword };
+    return res.status(201).json({ msg: "Rendez-vous enregistré", appointment: cleanAppointment });
   } catch (err) {
-    return res.status(500).json({ msg: "Erreur lors de la prise de rendez-vous" });
+    return res.status(400).json({ msg: err.message });
   }
 }
 

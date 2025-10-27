@@ -38,21 +38,25 @@ model Clinique {
 }
 
 model Specialite {
-  id         Int      @id @default(autoincrement())
-  nom        String
-  cliniqueId Int
-  clinique   Clinique @relation(fields: [cliniqueId], references: [id])
-  rendezVous   RendezVous[]
+  id             Int              @id @default(autoincrement())
+  nom            String
+  cliniqueId     Int
+  clinique       Clinique         @relation(fields: [cliniqueId], references: [id])
+  disponibilites Disponibilite[]
+  rendezVous     RendezVous[]
 }
 
 model Disponibilite {
-  id         Int      @id @default(autoincrement())
-  jour       String
-  heureDebut String
-  heureFin   String
-  cliniqueId Int
-  clinique   Clinique @relation(fields: [cliniqueId], references: [id])
+  id            Int        @id @default(autoincrement())
+  jour          String
+  heureDebut    String
+  heureFin      String
+  cliniqueId    Int
+  specialiteId  Int
+  clinique      Clinique   @relation(fields: [cliniqueId], references: [id])
+  specialite    Specialite @relation(fields: [specialiteId], references: [id])
 }
+
 
 model RendezVous {
   id           Int      @id @default(autoincrement())

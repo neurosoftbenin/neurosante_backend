@@ -34,7 +34,9 @@ CREATE TABLE "Disponibilite" (
     "heureDebut" TEXT NOT NULL,
     "heureFin" TEXT NOT NULL,
     "cliniqueId" INTEGER NOT NULL,
-    CONSTRAINT "Disponibilite_cliniqueId_fkey" FOREIGN KEY ("cliniqueId") REFERENCES "Clinique" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+    "specialiteId" INTEGER NOT NULL,
+    CONSTRAINT "Disponibilite_cliniqueId_fkey" FOREIGN KEY ("cliniqueId") REFERENCES "Clinique" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT "Disponibilite_specialiteId_fkey" FOREIGN KEY ("specialiteId") REFERENCES "Specialite" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
 -- CreateTable

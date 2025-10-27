@@ -2,7 +2,7 @@ const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 
 async function createAppointment({ patientId, cliniqueId, specialiteId, date, motif }) {
-  return await prisma.appointment.create({
+  return await prisma.rendezVous.create({
     data: {
       patientId,
       cliniqueId,
@@ -18,7 +18,7 @@ async function createAppointment({ patientId, cliniqueId, specialiteId, date, mo
 }
 
 async function getAppointmentsByPatient(patientId) {
-  return await prisma.appointment.findMany({
+  return await prisma.rendezVous.findMany({
     where: { patientId },
     orderBy: { date: "asc" },
     include: {
