@@ -2,16 +2,17 @@ const { createAppointment, getAppointmentsByPatient } = require("../services/ren
 
 async function bookAppointment(req, res) {
   try {
-    const { cliniqueId, specialiteId, date, motif } = req.body;
+    const { cliniqueId, specialiteId, date, motif, heureDebut, heureFin } = req.body;
     const appointment = await createAppointment({
       patientId: req.user.id,
       cliniqueId,
       specialiteId,
       date,
-      motif
+      motif,
+      heureDebut,
+      heureFin
     });
     const { password, ...cliniqueSansPassword } = appointment.clinique;
-
     const cleanAppointment = { ...appointment, clinique: cliniqueSansPassword };
     return res.status(201).json({ msg: "Rendez-vous enregistré", appointment: cleanAppointment });
   } catch (err) {

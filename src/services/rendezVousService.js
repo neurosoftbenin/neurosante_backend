@@ -1,18 +1,69 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 
-async function createAppointment({ patientId, cliniqueId, specialiteId, date, motif }) {
+function getJourFrancais(dateString) {
+  const jours = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+  return jours[new Date(dateString).getDay()];
+}
+
+async function createAppointment({ patientId, cliniqueId, specialiteId, date, motif, heureDebut, heureFin }) {
+  const jour = getJourFrancais(date);
+
+  const dispo = await prisma.disponibilite.findFirst({
+    where: {
+      specialiteId,
+      cliniqueId,
+      jour,
+      heureDebut: { lte: heureDebut },
+      heureFin: { gte: heureFin }
+    }
+  });
+
+  if (!dispo) {
+    throw new Error("Ce créneau n'est pas disponible pour cette spécialité dans cette clinique");
+  }
+
+  const existing = await prisma.rendezVous.findFirst({
+    where: {
+      patientId,
+      cliniqueId,
+      specialiteId,
+      date: new Date(date),
+      heureDebut,
+      heureFin
+    }
+  });
+
+  if (existing) {
+    throw new Error("Ce rendez-vous a déjà été pris");
+  }
+
   return await prisma.rendezVous.create({
     data: {
       patientId,
       cliniqueId,
       specialiteId,
       date: new Date(date),
+      jour,
+      heureDebut,
+      heureFin,
       motif
     },
     include: {
-      clinique: true,
-      specialite: true
+      clinique: {
+        select: {
+          id: true,
+          nom: true,
+          email: true,
+          localisation: true
+        }
+      },
+      specialite: {
+        select: {
+          id: true,
+          nom: true
+        }
+      }
     }
   });
 }

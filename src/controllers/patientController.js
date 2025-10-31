@@ -7,13 +7,12 @@ const {
 } = require("../services/patientService");
 
 async function signup(req, res) {
-  const { email, nom, prenom, mot_de_passe, telephone, age } = req.body;
-  if (!email || !nom || !prenom || !mot_de_passe || !telephone || !age) {
+  const { email, nom, prenom, password, telephone, age } = req.body;
+  if (!nom || !prenom || !password ||  (!email && !telephone) || !age) {
     return res.status(400).json({ msg: "Paramètres manquants" });
   }
-
   try {
-    const token = await createPatient({ email, nom, prenom, mot_de_passe, telephone, age });
+    const token = await createPatient({ email, nom, prenom, password, telephone, age });
     return res.status(201).json({ token });
   } catch (err) {
     const status = err.message.includes("existe déjà") ? 400 : 500;
@@ -23,10 +22,9 @@ async function signup(req, res) {
 
 async function login(req, res) {
   const { email, password } = req.body;
-  if (!email || !password) {
+  if ( (!email && !telephone) || !password) {
     return res.status(400).json({ msg: "Bad parameter" });
   }
-
   try {
     const token = await loginPatient({ email, password });
     return res.status(200).json({ token });
@@ -48,7 +46,7 @@ async function getProfile(req, res) {
 async function updateProfile(req, res) {
   try {
     const updated = await updatePatient(req.user.id, req.body);
-    delete updated.mot_de_passe;
+    delete updated.password;
     return res.status(200).json(updated);
   } catch (err) {
     return res.status(400).json({ msg: err.message });

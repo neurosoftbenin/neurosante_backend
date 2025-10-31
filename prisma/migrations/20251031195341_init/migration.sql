@@ -3,8 +3,8 @@ CREATE TABLE "Patient" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "nom" TEXT NOT NULL,
     "prenom" TEXT NOT NULL,
-    "email" TEXT NOT NULL,
-    "mot_de_passe" TEXT NOT NULL,
+    "email" TEXT,
+    "password" TEXT NOT NULL,
     "telephone" TEXT,
     "age" INTEGER,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -14,9 +14,10 @@ CREATE TABLE "Patient" (
 CREATE TABLE "Clinique" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "nom" TEXT NOT NULL,
-    "email" TEXT NOT NULL,
+    "email" TEXT,
     "localisation" TEXT NOT NULL,
-    "password" TEXT NOT NULL
+    "password" TEXT NOT NULL,
+    "telephone" TEXT
 );
 
 -- CreateTable
@@ -47,6 +48,9 @@ CREATE TABLE "RendezVous" (
     "specialiteId" INTEGER NOT NULL,
     "date" DATETIME NOT NULL,
     "motif" TEXT NOT NULL,
+    "jour" TEXT NOT NULL,
+    "heureDebut" TEXT NOT NULL,
+    "heureFin" TEXT NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'en_attente',
     CONSTRAINT "RendezVous_patientId_fkey" FOREIGN KEY ("patientId") REFERENCES "Patient" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT "RendezVous_cliniqueId_fkey" FOREIGN KEY ("cliniqueId") REFERENCES "Clinique" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
@@ -57,4 +61,10 @@ CREATE TABLE "RendezVous" (
 CREATE UNIQUE INDEX "Patient_email_key" ON "Patient"("email");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "Patient_telephone_key" ON "Patient"("telephone");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Clinique_email_key" ON "Clinique"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Clinique_telephone_key" ON "Clinique"("telephone");

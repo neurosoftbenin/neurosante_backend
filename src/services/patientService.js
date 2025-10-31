@@ -3,29 +3,39 @@ const jwt = require("jsonwebtoken");
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 
-async function createPatient({ email, nom, prenom, mot_de_passe, telephone, age }) {
-  const existing = await prisma.patient.findUnique({ where: { email } });
-  if (existing) throw new Error("Le compte existe déjà");
-
-  const hashpwd = await bcrypt.hash(mot_de_passe, 10);
+async function createPatient({ email, nom, prenom, password, telephone, age }) {
+  if (email) {
+    const existing = await prisma.patient.findUnique({ where: { email } });
+    if (existing) throw new Error("Un compte avec cet email existe déjà");
+  } else {
+    const existing = await prisma.patient.findUnique({ where: { telephone } });
+    if (existing) throw new Error("Un compte avec ce numéro existe déjà");
+  }
+  const hashpwd = await bcrypt.hash(password, 10);
   const patient = await prisma.patient.create({
-    data: { email, nom, prenom, mot_de_passe: hashpwd, telephone, age: parseInt(age) }
+    data: {
+      nom,
+      prenom,
+      password: hashpwd,
+      age: parseInt(age),
+      ...(email ? { email } : { telephone })
+    }
   });
-
-  const token = jwt.sign({ id: patient.id, email }, process.env.SECRET, { expiresIn: "1h" });
+  const token = jwt.sign({ id: patient.id }, process.env.SECRET, { expiresIn: "1h" });
   return token;
 }
 
-async function loginPatient({ email, password }) {
-  const patient = await prisma.patient.findUnique({ where: { email } });
+async function loginPatient({ email, telephone, password }) {
+  const patient = await prisma.patient.findFirst({
+    where: email ? { email } : { telephone }
+  });
   if (!patient) throw new Error("Identifiants invalides");
-
-  const isMatch = await bcrypt.compare(password, patient.mot_de_passe);
+  const isMatch = await bcrypt.compare(password, patient.password);
   if (!isMatch) throw new Error("Identifiants invalides");
-
-  const token = jwt.sign({ id: patient.id, email: patient.email }, process.env.SECRET, { expiresIn: "1h" });
+  const token = jwt.sign({ id: patient.id }, process.env.SECRET, { expiresIn: "1h" });
   return token;
 }
+
 
 async function getPatient(id) {
   const patient = await prisma.patient.findUnique({ where: { id } });
