@@ -79,4 +79,38 @@ async function getAppointmentsByPatient(patientId) {
   });
 }
 
-module.exports = { createAppointment, getAppointmentsByPatient };
+async function traiterRendezVous({ rdvId, cliniqueId, status }) {
+  const rdv = await prisma.rendezVous.findUnique({
+    where: { id: rdvId }
+  });
+
+  if (!rdv || rdv.cliniqueId !== cliniqueId) {
+    throw new Error("Rendez-vous introuvable ou non autorisé");
+  }
+
+  if (!["validé", "refusé"].includes(status)) {
+    throw new Error("Statut invalide");
+  }
+
+  return await prisma.rendezVous.update({
+    where: { id: rdvId },
+    data: { status }
+  });
+}
+
+async function getAppointmentsByClinique(cliniqueId) {
+  return await prisma.rendezVous.findMany({
+    where: { cliniqueId },
+    orderBy: { date: "asc" },
+    include: {
+      patient: {
+        select: { id: true, nom: true, prenom: true, telephone: true, email: true }
+      },
+      specialite: {
+        select: { id: true, nom: true }
+      }
+    }
+  });
+}
+
+module.exports = { createAppointment, getAppointmentsByPatient, traiterRendezVous, getAppointmentsByClinique };

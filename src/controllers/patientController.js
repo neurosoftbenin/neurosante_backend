@@ -21,7 +21,7 @@ async function signup(req, res) {
 }
 
 async function login(req, res) {
-  const { email, password } = req.body;
+  const { email, telephone, password } = req.body;
   if ( (!email && !telephone) || !password) {
     return res.status(400).json({ msg: "Bad parameter" });
   }

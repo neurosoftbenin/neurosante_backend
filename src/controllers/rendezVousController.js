@@ -1,4 +1,4 @@
-const { createAppointment, getAppointmentsByPatient } = require("../services/rendezVousService");
+const { createAppointment, getAppointmentsByPatient, getAppointmentsByClinique, traiterRendezVous } = require("../services/rendezVousService");
 
 async function bookAppointment(req, res) {
   try {
@@ -29,4 +29,28 @@ async function listAppointments(req, res) {
   }
 }
 
-module.exports = { bookAppointment, listAppointments };
+async function voirRendezVousClinique(req, res) {
+  const cliniqueId = req.clinique?.id;
+  if (!cliniqueId) return res.status(401).json({ msg: "Authentification requise" });
+
+  try {
+    const rdvs = await getAppointmentsByClinique(cliniqueId);
+    return res.status(200).json({ rendezVous: rdvs });
+  } catch (err) {
+    return res.status(500).json({ msg: err.message });
+  }
+}
+
+async function traiterRendezVousClinique(req, res) {
+  const cliniqueId = req.clinique?.id;
+  const { rdvId, status } = req.body;
+  if (!cliniqueId) return res.status(401).json({ msg: "Authentification requise" });
+  try {
+    const rdv = await traiterRendezVous({ rdvId, cliniqueId, status });
+    return res.status(200).json({ msg: `Rendez-vous ${status}`, rendezVous: rdv });
+  } catch (err) {
+    return res.status(400).json({ msg: err.message });
+  }
+}
+
+module.exports = { bookAppointment, listAppointments, voirRendezVousClinique, traiterRendezVousClinique };

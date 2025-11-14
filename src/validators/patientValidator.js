@@ -18,8 +18,8 @@ const signupSchema = Joi.object({
 }).xor( "email", "telephone").messages({"object.missing": "Vous devrez fournir soit un email ou un numéro de telephone"});
 
 const loginSchema = Joi.object({
-  email: Joi.string().email().required(),
-  telephone: Joi.string().pattern(/^\d{8,15}$/).required(),
+  email: Joi.string().email(),
+  telephone: Joi.string().custom(validatePhone, "Validation téléphone"),
   password: Joi.string().required()
 }).xor( "email", "telephone").messages({"object.missing": "Vous devrez vous connecter avec soit un email ou un numéro de telephone"});
 
