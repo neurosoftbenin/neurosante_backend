@@ -3,7 +3,9 @@ const {
   loginPatient,
   getPatient,
   updatePatient,
-  deletePatient
+  deletePatient,
+  requestPasswordReset,
+  resetPassword
 } = require("../services/patientService");
 
 async function signup(req, res) {
@@ -26,7 +28,7 @@ async function login(req, res) {
     return res.status(400).json({ msg: "Bad parameter" });
   }
   try {
-    const token = await loginPatient({ email, password });
+    const token = await loginPatient({ email, telephone, password });
     return res.status(200).json({ token });
   } catch (err) {
     const status = err.message.includes("invalides") ? 401 : 500;
@@ -45,7 +47,17 @@ async function getProfile(req, res) {
 
 async function updateProfile(req, res) {
   try {
-    const updated = await updatePatient(req.user.id, req.body);
+    // Only allow specific fields to be updated
+    const allowedFields = ['nom', 'prenom', 'telephone', 'age', 'email'];
+    const filteredData = {};
+    
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        filteredData[field] = req.body[field];
+      }
+    }
+    
+    const updated = await updatePatient(req.user.id, filteredData);
     delete updated.password;
     return res.status(200).json(updated);
   } catch (err) {
@@ -62,11 +74,46 @@ async function deleteProfile(req, res) {
   }
 }
 
+async function forgotPassword(req, res) {
+  const { email } = req.body;
+  if (!email) {
+    return res.status(400).json({ msg: "L'email est requis" });
+  }
+  
+  try {
+    const result = await requestPasswordReset(email);
+    return res.status(200).json(result);
+  } catch (err) {
+    return res.status(404).json({ msg: err.message });
+  }
+}
+
+async function resetPasswordHandler(req, res) {
+  const { token, newPassword } = req.body;
+  
+  if (!token || !newPassword) {
+    return res.status(400).json({ msg: "Token et nouveau mot de passe requis" });
+  }
+  
+  if (newPassword.length < 6) {
+    return res.status(400).json({ msg: "Le mot de passe doit contenir au moins 6 caractères" });
+  }
+  
+  try {
+    const result = await resetPassword(token, newPassword);
+    return res.status(200).json(result);
+  } catch (err) {
+    return res.status(400).json({ msg: err.message });
+  }
+}
+
 module.exports = {
   signup,
   login,
   getProfile,
   updateProfile,
-  deleteProfile
+  deleteProfile,
+  forgotPassword,
+  resetPasswordHandler
 };
 

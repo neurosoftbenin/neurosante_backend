@@ -22,8 +22,10 @@ async function bookAppointment(req, res) {
 
 async function listAppointments(req, res) {
   try {
-    const appointments = await getAppointmentsByPatient(req.user.id);
-    return res.status(200).json(appointments);
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 20;
+    const result = await getAppointmentsByPatient(req.user.id, page, limit);
+    return res.status(200).json(result);
   } catch (err) {
     return res.status(500).json({ msg: "Erreur lors de la récupération des rendez-vous" });
   }
@@ -34,8 +36,10 @@ async function voirRendezVousClinique(req, res) {
   if (!cliniqueId) return res.status(401).json({ msg: "Authentification requise" });
 
   try {
-    const rdvs = await getAppointmentsByClinique(cliniqueId);
-    return res.status(200).json({ rendezVous: rdvs });
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 20;
+    const result = await getAppointmentsByClinique(cliniqueId, page, limit);
+    return res.status(200).json(result);
   } catch (err) {
     return res.status(500).json({ msg: err.message });
   }

@@ -1,7 +1,9 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
+const { sendPasswordResetEmail } = require("../utils/send_code");
 
 async function createPatient({ email, nom, prenom, password, telephone, age }) {
   if (email) {
@@ -56,10 +58,55 @@ async function deletePatient(id) {
   return { msg: "Compte supprimé avec succès" };
 }
 
+async function requestPasswordReset(email) {
+  const patient = await prisma.patient.findUnique({ where: { email } });
+  if (!patient) {
+    throw new Error("Aucun compte avec cet email n'existe");
+  }
+  const resetToken = crypto.randomBytes(32).toString('hex');
+  const hashedToken = crypto.createHash('sha256').update(resetToken).digest('hex');
+  const resetExpires = new Date(Date.now() + 3600000); // 1 hour
+  await prisma.patient.update({
+    where: { email },
+    data: {
+      resetPasswordToken: hashedToken,
+      resetPasswordExpires: resetExpires
+    }
+  });
+  await sendPasswordResetEmail(email, resetToken);
+  return { msg: "Email de réinitialisation envoyé" };
+}
+
+async function resetPassword(token, newPassword) {
+  const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+  const patient = await prisma.patient.findFirst({
+    where: {
+      resetPasswordToken: hashedToken,
+      resetPasswordExpires: { gt: new Date() }
+    }
+  });
+  if (!patient) {
+    throw new Error("Token invalide ou expiré");
+  }
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+  await prisma.patient.update({
+    where: { id: patient.id },
+    data: {
+      password: hashedPassword,
+      resetPasswordToken: null,
+      resetPasswordExpires: null
+    }
+  });
+
+  return { msg: "Mot de passe réinitialisé avec succès" };
+}
+
 module.exports = {
   createPatient,
   loginPatient,
   getPatient,
   updatePatient,
-  deletePatient
+  deletePatient,
+  requestPasswordReset,
+  resetPassword
 };
