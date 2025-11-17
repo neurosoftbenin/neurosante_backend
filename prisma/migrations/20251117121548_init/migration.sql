@@ -7,6 +7,8 @@ CREATE TABLE "Patient" (
     "password" TEXT NOT NULL,
     "telephone" TEXT,
     "age" INTEGER,
+    "resetPasswordToken" TEXT,
+    "resetPasswordExpires" DATETIME,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -62,6 +64,9 @@ CREATE UNIQUE INDEX "Patient_email_key" ON "Patient"("email");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Patient_telephone_key" ON "Patient"("telephone");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Patient_resetPasswordToken_key" ON "Patient"("resetPasswordToken");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Clinique_email_key" ON "Clinique"("email");
