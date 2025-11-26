@@ -47,16 +47,13 @@ async function getProfile(req, res) {
 
 async function updateProfile(req, res) {
   try {
-    // Only allow specific fields to be updated
     const allowedFields = ['nom', 'prenom', 'telephone', 'age', 'email'];
     const filteredData = {};
-    
     for (const field of allowedFields) {
       if (req.body[field] !== undefined) {
         filteredData[field] = req.body[field];
       }
     }
-    
     const updated = await updatePatient(req.user.id, filteredData);
     delete updated.password;
     return res.status(200).json(updated);
