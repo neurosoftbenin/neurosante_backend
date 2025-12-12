@@ -1,4 +1,4 @@
-const { registerClinique, loginClinique } = require("../services/clinqueService");
+const { registerClinique, loginClinique } = require("../services/cliniqueService");
 
 async function signup(req, res) {
   const { nom, email, telephone, localisation, password, specialites } = req.body;
