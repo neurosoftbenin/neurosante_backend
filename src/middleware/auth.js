@@ -1,17 +1,18 @@
-const jwt = require('jsonwebtoken');
+const jwt = require("jsonwebtoken");
 require('dotenv').config();
 
-module.exports = function(req, res, next) {
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
-    if (!token) {
-        return res.status(401).json({ "msg": "No token , authorization denied" });
-    }
-    try {
-        const decoded = jwt.verify(token, process.env.SECRET);
-        req.user = decoded;
-        next();
-    } catch (error) {
-        return res.status(401).json({ "msg": "Token is not valid" });   
-    }
-};
+module.exports = function authClinique(req, res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader?.startsWith("Bearer ")) {
+    return res.status(401).json({ msg: "Token manquant ou invalide" });
+  }
+
+  const token = authHeader.split(" ")[1];
+  try {
+    const decoded = jwt.verify(token, process.env.SECRET);
+    req.clinique = { id: decoded.id };
+    next();
+  } catch (err) {
+    return res.status(401).json({ msg: "Token invalide" });
+  }
+}
