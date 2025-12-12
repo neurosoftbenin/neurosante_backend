@@ -6,7 +6,9 @@ const {
   login,
   getProfile,
   updateProfile,
-  deleteProfile
+  deleteProfile,
+  forgotPassword,
+  resetPasswordHandler
 } = require("../controllers/patientController");
 const validate = require("../middleware/validate");
 const { 
@@ -14,9 +16,11 @@ const {
   loginSchema,
   updateSchema
 } = require("../validators/patientValidator");
-
-router.post("/signup",validate(signupSchema), signup);
-router.post("/login", validate(loginSchema), login);
+const { loginLimiter, signupLimiter } = require("../middleware/rateLimiter");
+router.post("/signup", signupLimiter, validate(signupSchema), signup);
+router.post("/login", loginLimiter, validate(loginSchema), login);
+router.post("/forgot-password", forgotPassword);
+router.post("/reset-password", resetPasswordHandler);
 router.get("/me", auth, getProfile);
 router.put("/me", auth, validate(updateSchema), updateProfile);
 router.delete("/me", auth, deleteProfile);
